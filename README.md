@@ -35,7 +35,7 @@ Across 2,405,288 triangles, the balance result depends on both the collapse rule
 | Any negative hyperlink | 57.06% | 70.52% | 57.10% | −107.95 / −0.55 |
 | Strict negative majority (ties non-negative) | 84.14% | 84.54% | 84.87% | −5.09 / −5.32 |
 
-Both rules put all-nonnegative triangles below their null means. Under the any-negative rule the difference largely disappears once the shuffle preserves each sender’s negative volume and each pair’s link volume. For the slides, name the rule and null alongside the fraction. [Triangle figure](figures/structural_balance.png)
+Both rules put all-nonnegative triangles below their null means. Under the any-negative rule the difference largely disappears once the shuffle preserves each sender’s negative volume and each pair’s link volume. For the slides, name the rule and null alongside the fraction. The slides and the site's Analytics tab quote the z-score of the balanced share itself, (observed − null mean) / null SD: −64.42 against the global shuffle and −0.45 within senders under the any-negative rule. The table's last column is a different statistic, the z-score of the all-nonnegative triangle count. [Triangle figure](figures/structural_balance.png)
 
 | Question | Result on the SNAP files |
 | --- | --- |
@@ -52,7 +52,7 @@ The full snapshot records denominators, both null distributions’ summaries, mo
 
 ## Presentation
 
-The final deck is [`presentation/Group4_Final_Presentation.pptx`](presentation/Group4_Final_Presentation.pptx), with speaker notes on every slide. The same script, split by presenter, is in [`presentation/Group4_Final_Presentation_speaker_script.md`](presentation/Group4_Final_Presentation_speaker_script.md). Every number comes from `results/key_numbers.json`, `results/network_structure.json` and `app/dist/results.json`. To rebuild it, with pptxgenjs installed:
+The final team deck is [`presentation/Presentation.pptx`](presentation/Presentation.pptx), with speaker notes and a live Atlas demo for each presenter. Every number comes from `results/key_numbers.json`, `results/network_structure.json`, `results/monthly_link_stats.parquet` and `app/dist/results.json`, and each finding on the slides can also be shown on the site's Analytics tab. The earlier version, [`presentation/Group4_Final_Presentation.pptx`](presentation/Group4_Final_Presentation.pptx), and its script [`presentation/Group4_Final_Presentation_speaker_script.md`](presentation/Group4_Final_Presentation_speaker_script.md) use a different presenter split. To rebuild that earlier deck, with pptxgenjs installed:
 
 ```sh
 NODE_PATH=<dir with node_modules> node presentation/build_final_deck.js <path to apply_theme.js> presentation/Group4_Final_Presentation.pptx
@@ -94,8 +94,8 @@ for script in src/0[2-8]_*.py; do python "$script" || break; done
 python src/09_export_atlas.py --reuse-projection
 python src/10_course.py
 python src/11_repeat_by_volume.py
-python src/12_export_site_results.py
 python src/13_network_structure.py
+python src/12_export_site_results.py
 ```
 
 In PowerShell, replace the Bash loop above with:
@@ -144,8 +144,8 @@ Budget several GiB of available RAM for the language analysis and run it on its 
 | 09 Projection and export | [`figures/embeddings_umap.png`](figures/embeddings_umap.png) | `umap`: fit settings and projected rows; `atlas`: exported nodes, months, and monthly directed pairs |
 | 10 Course extensions | [Precision–recall curve](figures/link_prediction_pr.png) | `course` contains DeepWalk comparisons, sender and recipient betweenness, and temporal link-label PR-AUC |
 | 11 Repeat links by volume | [Figure](figures/repeat_by_volume.png) | `repeat_by_volume`: the 08 temporal comparison within early-volume bins, Mantel–Haenszel ratios and a check that the crude ratio reproduces `repeat.temporal` |
-| 12 Site results | — | Writes `app/dist/results.json` for the Analytics tab; recomputed Lorenz Ginis must match `node_stats` |
 | 13 Network structure | — | `results/network_structure.json`: degree distributions, components, reciprocity, paths, clustering, PageRank, k-core, robustness and spectral gap |
+| 12 Site results | — | Writes `app/dist/results.json` for the Analytics tab from the results above; run it last. Recomputed Lorenz Ginis must match `node_stats` |
 
 ### How to interpret the network tests
 
@@ -308,7 +308,7 @@ The figure is saved to `figures/repeat_negative_pairs.png` and the frequency dis
 
 ## Conflict Atlas demo
 
-From the project folder, serve the buildless app with `python -m http.server 8765 --bind 127.0.0.1 --directory app/dist` and open `http://127.0.0.1:8765`. The app loads the full SNAP export and displays the **SNAP data** badge. Use **Colour and group by** to switch between Louvain structural communities and shared-user embedding clusters. **Who links to whom?** draws the selected subreddit in the centre, the ten largest incoming counterparts on the left and the ten largest outgoing counterparts on the right. Line width and labels give negative-link counts for the active date range and direction filter, and selecting a counterpart opens its pair breakdown. **Analytics** shows the network-wide results: switch the balance comparison between the two sign rules and the two null models, explore the Lorenz curves, repeat conflict by early volume, language effects and the course extensions. Matching group IDs share a colour on the map and a heading in the counterpart list. Unassigned nodes appear in grey. Search for a community, filter arrows by direction, and select a counterpart to inspect counts and negative fractions in both directions. Use the timeline brush, date presets, or month menus to narrow the period. The left sidebar shows dataset node count, negative links in the selected period, and the active dates. Activity lists monthly directional totals and rates. Top Counterparts ranks negative-labeled links, and Link Table shows paginated monthly counts per directed pair.
+From the project folder, serve the buildless app with `python -m http.server 8765 --bind 127.0.0.1 --directory app/dist` and open `http://127.0.0.1:8765`. The app loads the full SNAP export and displays the **SNAP data** badge. Use **Colour and group by** to switch between Louvain structural communities and shared-user embedding clusters. **Who links to whom?** draws the selected subreddit in the centre, the ten largest incoming counterparts on the left and the ten largest outgoing counterparts on the right. Line width and labels give negative-link counts for the active date range and direction filter, and selecting a counterpart opens its pair breakdown. **Analytics** shows the network-wide results: switch the balance comparison between the two sign rules and the two null models, and explore the Lorenz curves, network structure and robustness, communities, monthly negative share, repeat conflict and reciprocity, repeat conflict by early volume, target distance in shared-user space, language effects and the course extensions. The buttons at the top jump to each section, in the order of the presentation. Matching group IDs share a colour on the map and a heading in the counterpart list. Unassigned nodes appear in grey. Search for a community, filter arrows by direction, and select a counterpart to inspect counts and negative fractions in both directions. Use the timeline brush, date presets, or month menus to narrow the period. The left sidebar shows dataset node count, negative links in the selected period, and the active dates. Activity lists monthly directional totals and rates. Top Counterparts ranks negative-labeled links, and Link Table shows paginated monthly counts per directed pair.
 
 After the build and `04_communities.py`, run `python src/09_export_atlas.py --reuse-projection` (this mode reads saved coordinates and requires no UMAP installation) and select `data/processed/atlas_data.json` with **Load data**. To refresh the bundled dataset for publication, use `gzip -nc data/processed/atlas_data.json > app/dist/atlas-data.json.gz`. Each node stores its name, UMAP coordinates, structural community ID and embedding cluster ID. Missing assignments are JSON null. Older three-field exports still open through **Load data**. The exporter groups original link rows by UTC month and directed pair, retaining both negative counts and total counts. Missing embeddings leave communities without map positions, but those communities still have timelines and links.
 
@@ -340,7 +340,7 @@ Run `python src/11_repeat_by_volume.py` after the Atlas export. It repeats the 0
 
 ## `src/12_export_site_results.py`
 
-Run `python src/12_export_site_results.py` after 03, 06, 08, 10 and 11. It copies the balance, language, course and repeat results the Analytics tab needs into `app/dist/results.json` and recomputes Lorenz curves from the Atlas export. It stops if a recomputed Gini differs from `node_stats`.
+Run `python src/12_export_site_results.py` last, after 02–11 and 13. It copies the balance, concentration, network structure, community, monthly, distance, repeat, language and course results the Analytics tab needs into `app/dist/results.json` and recomputes Lorenz curves from the Atlas export. It stops if `results/network_structure.json` was built from a different network. It stops if a recomputed Gini differs from `node_stats`.
 
 ## `src/13_network_structure.py`
 

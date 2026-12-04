@@ -98,6 +98,15 @@ python src/12_export_site_results.py
 python src/13_network_structure.py
 ```
 
+In PowerShell, replace the Bash loop above with:
+
+```powershell
+foreach ($script in (Get-ChildItem src/0[2-8]_*.py | Sort-Object Name)) {
+    python $script.FullName
+    if ($LASTEXITCODE -ne 0) { break }
+}
+```
+
 The Atlas exporter reuses the checked-in coordinates. Run `python src/09_export_atlas.py` to fit on the current build's matched embedding rows instead. To fit and save the full published embedding set independently:
 
 ```sh
@@ -162,6 +171,14 @@ Use Python 3.11. The checker uses the standard library. The project requirements
 ```sh
 python3.11 -m venv .venv
 source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+On Windows with PowerShell, create and activate the environment with:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ```
 

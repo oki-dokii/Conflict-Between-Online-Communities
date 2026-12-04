@@ -210,6 +210,11 @@ dialog::backdrop { background: #070d18ca; }
 .mini-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 12px; }
 .mini { border-top: 1px solid var(--line); padding-top: 10px; }
 .mini .stat strong { font-size: 21px; }
+.insight-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.insight-nav button { padding: 5px 10px; font-size: 13px; border-radius: 999px; }
+.insight-card h2 + .lede + .stats + h3, .insight-card .stats + h3 { margin-top: 16px; }
+.insight-card { scroll-margin-top: 12px; }
+.insight-card .table-view + h3 { margin-top: 18px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .insight-tip { position: fixed; z-index: 10; pointer-events: none; background: #070d19; border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; font-size: 13px; max-width: 300px; box-shadow: 0 4px 14px #0008; }
 .tip-title { color: var(--muted); margin-bottom: 4px; }

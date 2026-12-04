@@ -100,8 +100,9 @@
     return details;
   }
 
-  function card(title, lede) {
+  function card(title, lede, id) {
     const section = el("section", "insight-card");
+    if (id) section.id = `insight-${id}`;
     section.append(el("h2", "", title));
     if (lede) section.append(el("p", "lede", lede));
     return section;
@@ -113,7 +114,8 @@
     const b = results.balance, rule = b.rules[state.rule], nul = rule.nulls[state.nullModel];
     const section = card("Structural balance: does the conclusion survive a stricter null?",
       `A triangle is balanced when it has zero or two negative sides. Across ${int(b.triangles)} triangles, ` +
-      `compare the observed balanced share with ${int(b.shuffles)} sign shuffles. Switch the sign rule and the null model to see how the conclusion changes.`);
+      `compare the observed balanced share with ${int(b.shuffles)} sign shuffles. Switch the sign rule and the null model to see how the conclusion changes.`,
+      "balance");
     const controls = el("div", "insight-controls");
     controls.append(
       segmented("Sign rule for a subreddit pair", [["any_negative", "Any negative link"], ["majority_negative", "Negative majority"]],
@@ -257,10 +259,11 @@
   function lorenzCard(width) {
     const L = results.lorenz;
     const section = card("Concentration: who sends the negative links?",
-      `Lorenz curves rank all ${int(L.subreddits)} subreddits by links sent, lowest first. The further a curve sags below the diagonal, the more concentrated sending is.`);
+      `Lorenz curves rank all ${int(L.subreddits)} subreddits by links sent, lowest first. The further a curve sags below the diagonal, the more concentrated sending is.`,
+      "concentration");
     const stats = el("div", "stats");
-    stats.append(stat(pct(L.negative_out.top_shares["1.0%"]), "of negative links sent by the top 1%", `${pct(L.all_out.top_shares["1.0%"])} of all links`),
-      stat(pct(L.negative_out.top_shares["0.1%"]), "of negative links sent by the top 0.1%", `${pct(L.all_out.top_shares["0.1%"])} of all links`),
+    stats.append(stat(pct(L.negative_out.top_shares["1.0%"], 2), "of negative links sent by the top 1%", `${pct(L.all_out.top_shares["1.0%"], 2)} of all links`),
+      stat(pct(L.negative_out.top_shares["0.1%"], 2), "of negative links sent by the top 0.1%", `${pct(L.all_out.top_shares["0.1%"], 2)} of all links`),
       stat(fixed(L.negative_out.gini, 3), "Gini, negative links", `${fixed(L.all_out.gini, 3)} for all links`));
     section.append(stats);
     const controls = el("div", "insight-controls");
@@ -294,7 +297,8 @@
   function repeatCard(width) {
     const R = results.repeat, rows = R.by_early_volume;
     const section = card("Repeat conflict among pairs with similar early activity",
-      "For directed pairs linked before 2016: how often does a pair receive a negative link from 2016 onward? Pairs with more early links have more chances to be labeled negative, so compare within bins of early link volume.");
+      "For directed pairs linked before 2016: how often does a pair receive a negative link from 2016 onward? Pairs with more early links have more chances to be labeled negative, so compare within bins of early link volume.",
+      "matched");
     const stats = el("div", "stats");
     const ci = R.matched.ci95;
     stats.append(stat(`${fixed(R.crude.risk_ratio)}×`, "Crude risk ratio", `${pct(R.crude.exposed, 2)} vs ${pct(R.crude.unexposed, 2)}`),
@@ -337,7 +341,8 @@
   function languageCard(width) {
     const lang = results.language, feats = lang.top_features;
     const section = card("Language: what distinguishes negative-labeled links?",
-      "Standardized mean difference between negative and other links for the ten largest text properties, with 95% bootstrap intervals. Positive means higher on negative links.");
+      "Standardized mean difference between negative and other links for the ten largest text properties, with 95% bootstrap intervals. Positive means higher on negative links.",
+      "language");
     const W = width, rowH = 26, labelW = Math.min(150, W * 0.34), H = feats.length * rowH + 30;
     const extent = Math.ceil(Math.max(...feats.map(f => Math.max(Math.abs(f.ci_low), Math.abs(f.ci_high)))) * 2) / 2;
     const hasNeg = feats.some(f => f.smd < 0);
@@ -384,7 +389,7 @@
   // ---------- Course extensions ----------
   function courseCard() {
     const d = results.deepwalk, bt = results.betweenness, p = results.prediction;
-    const section = card("Network embeddings, bridges and prediction", "Three course extensions computed on the full graph.");
+    const section = card("Network embeddings, bridges and prediction", "Three course extensions computed on the full graph.", "embeddings");
     const grid = el("div", "mini-grid");
     const block = (title, tiles, note) => {
       const box = el("div", "mini");
@@ -411,13 +416,190 @@
     return section;
   }
 
+  // ---------- Horizontal bars with labels ----------
+  function barRows(width, rows, max, aria) {
+    const W = width, rowH = 34, labelW = Math.min(200, W * 0.4), H = rows.length * rowH + 4;
+    const sx = v => labelW + v / max * (W - labelW - 70);
+    const chart = svg("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": aria});
+    rows.forEach(([label, value, colour, text, detail], i) => {
+      const y = i * rowH;
+      chart.append(svg("text", {x: 0, y: y + rowH / 2 + 4, class: "row-label"}, label));
+      chart.append(svg("rect", {x: labelW, y: y + 7, width: Math.max(2, sx(value) - labelW), height: rowH - 14, rx: 3, fill: colour}));
+      chart.append(svg("text", {x: sx(value) + 6, y: y + rowH / 2 + 4, class: "value-text"}, text));
+      const hit = svg("rect", {x: 0, y, width: W, height: rowH, fill: "transparent"});
+      hoverable(hit, () => [label, [[text, detail, colour]]]);
+      chart.append(hit);
+    });
+    return chart;
+  }
+
+  // ---------- Network structure ----------
+  function structureCard(width) {
+    const S = results.structure, d = S.degree, p = S.paths, c = S.clustering, pr = S.pagerank, k = S.kcore;
+    const section = card("Network structure: hubs, a small world, and fragile to hub removal",
+      `Measured on the full hyperlink graph (${int(S.nodes)} subreddits, ${int(S.directed_pairs)} directed pairs, all signs). ` +
+      `Path lengths use ${int(p.sampled_sources)} sampled sources.`, "structure");
+    const stats = el("div", "stats");
+    stats.append(
+      stat(fixed(d.median_total, 0), "median neighbours per subreddit", `${pct(d.share_total_one)} touch exactly one`),
+      stat(int(d.top_in.in), `subreddits link to r/${d.top_in.name}`, `r/${d.top_out.name} links out to ${int(d.top_out.out)}`),
+      stat(`≈ ${fixed(d.alpha_total, 1)}`, "power-law tail exponent", `degree ≥ ${d.kmin}; assortativity ${fixed(d.assortativity_undirected, 2)}`),
+      stat(fixed(p.mean_shortest_path, 2), "mean shortest path (steps)", `random graph ${fixed(p.random_graph_expected_path, 2)}; 90% within ${p.effective_diameter_90}; longest ${p.max_distance_seen}`),
+      stat(pct(S.components.largest_weak_share), "in the largest connected piece", `${pct(S.components.largest_strong_share)} mutually reachable along arrows`),
+      stat(`${Math.round(c.transitivity_global / c.random_graph_expected)}×`, "more clustering than random", `${fixed(c.transitivity_global, 3)} vs ${c.random_graph_expected.toPrecision(2)}`));
+    section.append(stats);
+
+    section.append(el("h3", "", "Centrality: popular hubs are the most attacked"));
+    const central = el("div", "stats");
+    central.append(
+      stat(`${pr.top10_overlap} of 10`, "top PageRank subreddits are also top on negative links"),
+      stat(pct(pr.top1pct_share_of_negative_received), "of negative links land on the top 1% by PageRank"));
+    section.append(central);
+    section.append(tableView("PageRank top 10", ["#", "PageRank, all links", "PageRank, negative links"],
+      pr.top_all.map((name, i) => [i + 1, `r/${name}`, `r/${pr.top_negative[i]}`])));
+
+    section.append(el("h3", "", "Robustness: share of subreddits left in the largest connected piece"));
+    const R = S.robustness, labels = R.map(r => `${fixed(100 * r.removed_share, r.removed_share < 0.01 && r.removed_share > 0 ? 2 : 1).replace(/\.?0+$/, "")}%`);
+    const series = [["random", "Remove random subreddits", MUTED], ["degree", "Remove biggest hubs", VIOLET],
+      ["negative_activity", "Remove most negative subreddits", AMBER]];
+    section.append(legend(series.map(([, label, colour]) => [label, colour, "line"])));
+    section.append(lineChart({
+      width, height: 260, xDomain: [-0.3, R.length - 0.7], yDomain: [0, 1], xTicks: R.map((_, i) => i), categorical: labels,
+      yTicks: [0, 0.25, 0.5, 0.75, 1], yFormat: v => `${Math.round(v * 100)}%`,
+      xLabel: "Share of subreddits removed", yLabel: "Largest piece",
+      series: series.map(([key, , colour]) => ({points: R.map((r, i) => [i, r[key]]), colour, markers: true})),
+      aria: "Share of subreddits left in the largest connected piece as subreddits are removed",
+      readout: x => {
+        const i = Math.max(0, Math.min(R.length - 1, Math.round(x)));
+        return [i, `${labels[i]} removed (${int(R[i].removed_nodes)} subreddits)`,
+          series.map(([key, label, colour]) => [pct(R[i][key]), label.replace("Remove ", "").toLowerCase(), colour])];
+      },
+    }));
+    const quiet = S.negativity_removal.find(r => Math.abs(r.removed_share - 0.01) < 1e-9);
+    section.append(el("p", "note",
+      `If the top 1% of negative senders went quiet, ${pct(1 - quiet.negative_links_left)} of negative links would disappear. ` +
+      `The innermost ${k.max_core}-core holds ${int(k.max_core_nodes)} subreddits, ${pct(k.neg_links_inside_max_core_share, 0)} of negative links ` +
+      `and ${pct(k.all_links_inside_max_core_share, 0)} of all links.`));
+    return section;
+  }
+
+  // ---------- Communities ----------
+  function communitiesCard() {
+    const C = results.communities, neg = C.within.negative, other = C.within.neutral_or_positive;
+    const signed = v => `${v > 0 ? "+" : ""}${fixed(v, 1)} pp`;
+    const section = card("Communities: does conflict cross group borders?",
+      `Louvain on the unsigned hyperlink graph (seed ${C.selected_seed}, the most modular of seeds 42–46) covers the ${int(C.component_nodes)} ` +
+      `subreddits of the largest connected piece. Within-community shares are compared with ${int(C.shuffles)} label shuffles.`, "communities");
+    const stats = el("div", "stats");
+    stats.append(
+      stat(int(C.communities), "Louvain communities", `modularity ${fixed(C.modularity, 2)}`),
+      stat(signed(neg.observed_minus_null_pp), "negative links inside a community vs chance", `${pct(neg.within_fraction)} vs ${pct(neg.null_mean)}`),
+      stat(signed(other.observed_minus_null_pp), "other links vs chance", `${pct(other.within_fraction)} vs ${pct(other.null_mean)}`),
+      stat(fixed(C.nmi, 3), "NMI with shared-user clusters", `k-means, k = ${C.clusters}: almost unrelated`),
+      stat(fixed(results.structure.spectral_gap, 4), "spectral gap", "small: random walks stay inside groups"));
+    section.append(stats);
+    section.append(el("p", "note", "The Atlas map colours points by these communities; switch “Colour and group by” to see the shared-user clusters instead."));
+    return section;
+  }
+
+  // ---------- Time ----------
+  function timeCard(width) {
+    const months = results.time.months, full = months.filter(m => !m.boundary_month);
+    const first = full[0], last = [...full].reverse().find(m => m.month.slice(5) === first.month.slice(5));
+    const shares = full.map(m => m.negative_fraction);
+    const range = rows => [Math.min(...rows.map(m => m.top_10_sender_share)), Math.max(...rows.map(m => m.top_10_sender_share))];
+    const early = range(full.filter(m => m.month.startsWith(first.month.slice(0, 4))));
+    const lateRows = full.filter(m => m.month >= `${+first.month.slice(0, 4) + 2}-01`), late = range(lateRows);
+    const span = (a, b) => `${Math.round(100 * a)}–${pct(b, 0)}`;
+    const section = card("Over time: a steady stream, not one big fight",
+      `Monthly negative share for the ${full.length} full months (${dateText(first.month)} – ${dateText(full.at(-1).month)}). ` +
+      "The boundary months at either end of the data are left out.", "time");
+    const stats = el("div", "stats");
+    stats.append(
+      stat(`${pct(Math.min(...shares))}–${pct(Math.max(...shares))}`, "negative share in every full month"),
+      stat(`${int(first.negative_links)} → ${int(last.negative_links)}`, `negative links per month, ${dateText(first.month)} to ${dateText(last.month)}`,
+        `all links ${int(first.total_links)} → ${int(last.total_links)}`),
+      stat(`${int(first.negative_senders)} → ${int(last.negative_senders)}`, "subreddits sending a negative link that month"),
+      stat(`${span(...early)} → ${span(...late)}`, `share sent by each month's top 10 senders, ${first.month.slice(0, 4)} vs ${lateRows[0].month.slice(0, 4)}–${lateRows.at(-1).month.slice(2, 4)}`));
+    section.append(stats);
+    const labels = full.map(m => m.month.endsWith("-01") ? m.month.slice(0, 4) : m.month);
+    section.append(lineChart({
+      width, height: 240, xDomain: [-0.5, full.length - 0.5], yDomain: [0, 0.15],
+      xTicks: full.map((m, i) => m.month.endsWith("-01") ? i : -1).filter(i => i >= 0), categorical: labels,
+      yTicks: [0, 0.05, 0.1, 0.15], yFormat: v => `${Math.round(v * 100)}%`,
+      xLabel: "UTC month", yLabel: "Negative share",
+      series: [{points: full.map((m, i) => [i, m.negative_fraction]), colour: AMBER}],
+      aria: "Negative share of hyperlinks by month",
+      readout: x => {
+        const i = Math.max(0, Math.min(full.length - 1, Math.round(x))), m = full[i];
+        return [i, dateText(m.month), [[pct(m.negative_fraction), "negative share", AMBER],
+          [`${int(m.negative_links)} / ${int(m.total_links)}`, "negative / all links", MUTED],
+          [int(m.negative_senders), "negative senders", MUTED]]];
+      },
+    }));
+    return section;
+  }
+  const dateText = month => new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-US", {month: "short", year: "numeric", timeZone: "UTC"});
+
+  // ---------- Repeats, spread and reciprocity ----------
+  function returnCard() {
+    const T = results.targets, crude = results.repeat.crude, rec = T.reciprocity;
+    const section = card("Conflict comes back to the same pairs",
+      "Split at 1 January 2016 UTC: does an earlier negative link predict a later one? These are crude rates; the next card matches pairs on activity.", "repeats");
+    const stats = el("div", "stats");
+    stats.append(
+      stat(`${pct(crude.exposed)} vs ${pct(crude.unexposed)}`, "same pair negative again from 2016", `${fixed(crude.risk_ratio, 1)}× · all pairs active before 2016`),
+      stat(`${pct(T.neighbour.exposed)} vs ${pct(T.neighbour.unexposed)}`, "A → C negative after A attacked a neighbour of C", `${fixed(T.neighbour.risk_ratio, 1)}× · pairs active in both periods`),
+      stat(pct(rec.observed), "of negative pairs get a negative link back", `chance ${pct(rec.null_mean)} · all pairs ${pct(results.structure.reciprocity.all_pairs)}`),
+      stat(pct(T.repeat_share), "of negative pairs carry 2+ negative links", `${int(T.pairs_with_two_or_more)} of ${int(T.negative_directed_pairs)}`));
+    section.append(stats);
+    return section;
+  }
+
+  // ---------- Whom conflict targets ----------
+  function targetsCard(width) {
+    const T = results.targets, m = T.median_rank;
+    const section = card("Whom conflict targets: strangers, not neighbours",
+      `For each link, the ${int(T.candidates)} other subreddits with embeddings are ranked by shared-user similarity to the sender. ` +
+      "The bars show the median rank of the actual target; smaller means a closer audience.", "targets");
+    section.append(barRows(width, [
+      ["Neutral or positive links", m.neutral_or_positive, VIOLET, int(m.neutral_or_positive), `median rank over ${int(T.rows.neutral_or_positive)} links`],
+      ["Random pairs", m.random, MUTED, int(m.random), `median rank over ${int(T.rows.random)} random pairs`],
+      ["Negative links", m.negative, AMBER, int(m.negative), `median rank over ${int(T.rows.negative)} links`]],
+      T.candidates, "Median target rank by link type"));
+    section.append(el("p", "note", `With one record per directed pair the medians are ${int(T.median_rank_one_per_pair.negative)} (negative) ` +
+      `and ${int(T.median_rank_one_per_pair.neutral_or_positive)} (other links).`));
+    return section;
+  }
+
+  // In-page navigation, in the order of the presentation.
+  function navigation(sections) {
+    const nav = el("nav", "insight-nav");
+    nav.setAttribute("aria-label", "Analytics sections");
+    for (const [id, label] of sections) {
+      const button = el("button", "", label);
+      button.type = "button";
+      button.addEventListener("click", () => document.getElementById(`insight-${id}`)?.scrollIntoView({behavior: "smooth", block: "start"}));
+      nav.append(button);
+    }
+    return nav;
+  }
+
   let target = null;
   function rerender() { if (target) build(target); }
 
   function build(container) {
     const width = Math.max(300, Math.min(container.clientWidth || 700, 900));
     const scroll = document.scrollingElement.scrollTop;
-    container.replaceChildren(balanceCard(width), lorenzCard(width), repeatCard(width), languageCard(width), courseCard());
+    const full = Boolean(results.structure && results.communities && results.time && results.targets);
+    const cards = full ? [
+      ["concentration", "Concentration", lorenzCard], ["structure", "Structure", structureCard],
+      ["communities", "Communities", communitiesCard], ["balance", "Balance", balanceCard], ["time", "Over time", timeCard],
+      ["repeats", "Repeats", returnCard], ["matched", "Matched repeats", repeatCard], ["targets", "Targets", targetsCard],
+      ["language", "Language", languageCard], ["embeddings", "Embeddings", courseCard],
+    ] : [["balance", "Balance", balanceCard], ["concentration", "Concentration", lorenzCard], ["matched", "Matched repeats", repeatCard],
+      ["language", "Language", languageCard], ["embeddings", "Embeddings", courseCard]];
+    container.replaceChildren(navigation(cards), ...cards.map(([, , make]) => make(width)));
     document.scrollingElement.scrollTop = scroll;
   }
 

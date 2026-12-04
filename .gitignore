@@ -6,3 +6,7 @@ data/processed/*
 !data/processed/.gitkeep
 !data/processed/umap_2d.parquet
 results/key_numbers.json.lock
+
+# Office temp and autosave files
+~$*
+*[[]Autosaved[]]*

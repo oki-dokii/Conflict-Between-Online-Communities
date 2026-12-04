@@ -50,6 +50,14 @@ Both rules put all-nonnegative triangles below their null means. Under the any-n
 
 The full snapshot records denominators, both null distributions’ summaries, model scores, and coverage. [Results JSON](results/key_numbers.json)
 
+## Presentation
+
+The final deck is [`presentation/Group4_Final_Presentation.pptx`](presentation/Group4_Final_Presentation.pptx), with speaker notes on every slide. The same script, split by presenter, is in [`presentation/Group4_Final_Presentation_speaker_script.md`](presentation/Group4_Final_Presentation_speaker_script.md). Every number comes from `results/key_numbers.json`, `results/network_structure.json` and `app/dist/results.json`. To rebuild it, with pptxgenjs installed:
+
+```sh
+NODE_PATH=<dir with node_modules> node presentation/build_final_deck.js <path to apply_theme.js> presentation/Group4_Final_Presentation.pptx
+```
+
 ## Pipeline
 
 ```mermaid
@@ -87,6 +95,7 @@ python src/09_export_atlas.py --reuse-projection
 python src/10_course.py
 python src/11_repeat_by_volume.py
 python src/12_export_site_results.py
+python src/13_network_structure.py
 ```
 
 The Atlas exporter reuses the checked-in coordinates. Run `python src/09_export_atlas.py` to fit on the current build's matched embedding rows instead. To fit and save the full published embedding set independently:
@@ -127,6 +136,7 @@ Budget several GiB of available RAM for the language analysis and run it on its 
 | 10 Course extensions | [Precision–recall curve](figures/link_prediction_pr.png) | `course` contains DeepWalk comparisons, sender and recipient betweenness, and temporal link-label PR-AUC |
 | 11 Repeat links by volume | [Figure](figures/repeat_by_volume.png) | `repeat_by_volume`: the 08 temporal comparison within early-volume bins, Mantel–Haenszel ratios and a check that the crude ratio reproduces `repeat.temporal` |
 | 12 Site results | — | Writes `app/dist/results.json` for the Analytics tab; recomputed Lorenz Ginis must match `node_stats` |
+| 13 Network structure | — | `results/network_structure.json`: degree distributions, components, reciprocity, paths, clustering, PageRank, k-core, robustness and spectral gap |
 
 ### How to interpret the network tests
 

@@ -1,0 +1,233 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=21mm,bottom=21mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,xcolor,hyperref}
+\definecolor{ink}{HTML}{152742}\definecolor{accent}{HTML}{67489B}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={Conflict Atlas: Presentation and viva guide}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\renewcommand{\arraystretch}{1.2}\raggedbottom
+\newcommand{\pg}[2]{\clearpage{\small\bfseries\color{accent}#1}\section*{\color{ink}#2}\pdfbookmark[1]{#2}{p\thepage}}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par}
+\newcommand{\qa}[2]{\par\smallskip\textbf{#1}\enspace #2\par}
+\newcommand{\src}[1]{\par\smallskip{\small\color{accent}#1}\par}
+\newcommand{\fig}[3]{\begin{center}\includegraphics[width=.94\linewidth,height=#2,keepaspectratio]{figures/#1.png}\\{\small #3}\end{center}}
+\begin{document}
+{\small\bfseries\color{accent}AIM608 \quad NETWORKS AND SEMANTICS \quad GROUP 4}\par
+\bigskip
+{\Huge\bfseries\color{ink} Conflict Atlas}\par
+{\Large Understanding and defending the Reddit hyperlink project}\par
+\sub{Your first thirty seconds}
+Imagine a post in one subreddit linking to another subreddit. We know the direction of the link, its date and whether a classifier judged the context negative. Put nearly 860,000 such records together and we can ask three questions. Who sends the negative links? Do signs around triangles show a pattern beyond what individual senders already explain? And when a pair has a negative link, how often does it happen again?
+\sub{Three results to remember}
+\par\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Finding}&\textbf{Comparison that gives it meaning}\\\midrule
+Concentration & The top 1\% send 78.75\% of negative links. Ranking by all outgoing activity gives a top-1\% share of 52.10\%.\\
+Balance & Under the any-negative rule, 57.06\% of triangles are balanced. The global shuffle predicts 70.52\%. Shuffling within senders predicts 57.10\%.\\
+Persistence & Previously negative pairs are 7.73 times as likely to have a later negative link. Accounting for early link volume reduces the pooled risk ratio to 3.06.\\\bottomrule
+\end{tabularx}
+\sub{Rehearsal route through the final deck}
+\par\noindent\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule
+\textbf{Slides}&\textbf{Speaker}&\textbf{What the audience needs from you}\\\midrule
+1--7&Soham&Define one observation, explain the graph, then distinguish hubs from short paths.\\
+8--14&Ansh&Explain concentration, centrality and communities. Spend time on what each balance shuffle holds fixed.\\
+15--21&Ridwan&Explain the two time windows, volume adjustment and what each embedding preserves.\\
+22--28&Kkshiteej&Demonstrate one real subreddit, return to the main findings, then acknowledge limitations and sources.\\\bottomrule
+\end{tabularx}
+\sub{How to rehearse}
+Read the opening and explain one row of the table without looking. Then follow your speaker's pages. Use the demo script and the oral questions at the end for a timed rehearsal. The final page points to individual lecture pages and the exact code snapshot.
+\src{Companion to the final 28-slide Group 4 presentation. Repository revision 320a875.}
+
+\pg{SOHAM \quad SLIDES 3--5}{1. From a Reddit post to a signed graph}
+A subreddit is a discussion community. A node is one subreddit. A directed edge $A\to B$ means that a post in $A$ linked to a post in $B$. SNAP supplies the source, target, post ID, timestamp, sign and 86 numerical properties of the source post. The sign $-1$ indicates classifier-labelled negativity toward the target. The $+1$ category contains neutral and positive links. A user's visit, motive or response cannot be read from this record.
+\sub{Why the counts differ}
+The title file contributes 571,927 rows and the body file 286,561. Their sum is 858,488 hyperlink records from 831,014 distinct post IDs. Repeated IDs can appear within a file. Across the files the build found zero shared IDs. The union of source and target names, after lowercasing and trimming, contains 67,180 nodes. Of the links, 82,210 (9.58\%) have negative labels. Recorded timestamps run from 31 December 2013 to 30 April 2017 in the project's UTC convention. SNAP's summary gives 55,863 nodes and 858,490 links. Our slides quote the measured files.
+\sub{A worked example}
+Suppose $A\to B$ has three links, two positive-or-neutral and one negative, and $B\to A$ has one negative link. The event table has four rows. The directed pair table has two rows. $A$ has one distinct out-neighbour, outgoing volume three, and negative outgoing rate $1/3$. For a triangle test the combined pair has two negatives and two others. It is negative under the any-negative rule and nonnegative under strict majority, because ties go to the nonnegative category. This example uses invented counts.
+\sub{Choose the representation that answers the question}
+\par\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Event table & Keeps dates, parallel links, signs and features. Use for language, monthly activity and event-weighted comparisons.\\
+Directed pair table & 339,643 ordered pairs with positive and negative counts and first/last dates. 23,066 pairs carry both signs. Use for directional accounting.\\
+Simple undirected graph & Merge opposite directions and repeated edges. Use topology for triangles, paths, Louvain and walks. Attach a collapsed sign for balance.\\
+Embedding table & 300 coordinates per available subreddit. Keep nodes with missing vectors for graph-only analyses.\\\bottomrule
+\end{tabularx}
+\src{Session 1, pp. 12--18, on representation and abstraction. Session 5, pp. 9--14, on edge lists and weighted or directed adjacency.}
+
+\pg{SOHAM \quad SLIDES 6--7}{2. Why the network looks like a small world}
+With a simple directed adjacency matrix, $A_{ij}=1$ if $i$ links to $j$ at least once. Row sums give out-degree and column sums give in-degree. Replacing the ones by counts gives weighted strength. Average in- and out-degree both equal $339{,}643/67{,}180=5.06$ because every directed pair contributes once to each total. Median in- and out-degree are both one. Half the nodes (50.34\%) have exactly one distinct neighbour after ignoring direction. The maximum undirected degree is 5,547.
+\sub{Which nodes can reach each other?}
+Weak connectivity permits traversing a link either way. The largest weak component contains 65,648 nodes (97.72\%). Strong connectivity requires directed paths in both directions between every pair in the component. The largest strong component contains 21,432 nodes (31.90\%). That 31.90\% refers to nodes. It is a different quantity from the probability that a random pair is mutually reachable.
+
+A breadth-first search explores neighbours one hop at a time. From 1,000 seeded sources on the undirected giant component, the mean distance is 3.68 hops and the 90th percentile is five. The maximum distance observed, including a double sweep, is 14; the true diameter is \emph{at least} 14. The random-graph comparison of about 4.95 hops is an approximation based on size and mean degree.
+\sub{Why triangles, hubs and short paths can coexist}
+Global transitivity is $3T/W$, where $T$ is the triangle count and $W$ counts connected triples centred on a vertex. It is 0.0558, versus a same-density independent-edge expectation of 0.000137, a ratio of about 407. Neighbours close wedges much more often than this density baseline predicts. The slide's 400-fold comparison concerns clustering. Average local clustering is 0.217 because it weights neighbourhoods differently. Hubs can shorten paths between locally clustered regions.
+
+The degree tail is heavy. Above a fixed cutoff of degree 10, the fitted undirected exponent is about 1.88. This is compatible with preferential attachment, but neither a growth mechanism nor a uniquely power-law distribution follows from the fit. Degree assortativity of $-0.128$ means that high-degree endpoints tend to connect to lower-degree endpoints.
+\qa{If paths are short, can users navigate efficiently?}{BFS has the whole graph. The local navigator in class chooses with incomplete information. Our observations contain neither users' routes nor their travel times.}
+\src{Session 2, pp. 15--18, 24 and 47--50; Session 3, pp. 40--50 and 57--69; Session 4, pp. 7--18. Evidence: script 13.}
+
+\pg{ANSH \quad SLIDES 9--11}{3. Concentration, centrality and removal}
+For sender $i$, let $n^-_{ij}$ count negative records to target $j$. Its negative outgoing strength is $\sum_j n^-_{ij}$. Sort all nodes, including zero senders, by this measure. The Lorenz curve plots cumulative share of links against cumulative share of nodes, smallest senders first. Equality would follow the diagonal. Gini equals one minus twice the area under the curve.
+\fig{lorenz_out_links}{48mm}{Read the right-hand tail: 68 senders account for 50.32\% of negative links.}
+Negative outgoing Gini is 0.9785, versus 0.8819 for all outgoing links. Negative incoming Gini is 0.9837. Counts and rates answer different questions: a large sender can produce many negatives with a moderate negative fraction. Rates use sources with at least 20 outgoing records to reduce small-denominator volatility. The same eligibility rule applies to incoming rates, whose own denominator still needs checking.
+\sub{Three meanings of importance}
+\textbf{PageRank} favours nodes receiving links from nodes that themselves receive substantial rank. Teleportation allows the surfer to restart. With weights given by total hyperlinks, the top 1\% by PageRank receive 69.0\% of negative links. All-link and negative-link PageRanks share eight of their top ten nodes. This measures prominence; endorsement would require additional evidence.
+
+\textbf{Betweenness} sums $\sigma_{st}(v)/\sigma_{st}$ over endpoint pairs: the fraction of shortest paths passing through $v$. We estimated it with 256 sampled sources on the simple undirected graph. Spearman correlation with negative volume is 0.368 for senders and 0.458 for recipients. The top sender group has a median of 56 neighbours outside its Louvain group, versus zero for remaining nodes. Degree is a plausible common driver.
+
+\textbf{Robustness} asks what remains connected after simulated deletion. Removing 10\% in a seeded random order leaves 83.93\% of the original nodes in the largest component. Removing the highest-degree 10\% leaves 0.47\%. Degree order is fixed before deletion. Real communities might rewire; this is a static removal experiment.
+\src{Session 5, pp. 20--21 and 29--42; midterm review, pp. 66--78, on selecting an intervention.}
+
+\pg{ANSH \quad SLIDE 12}{4. Structural communities and audience clusters}
+A subreddit is one node. A structural community is a set of nodes. Louvain seeks sets with more internal connections than expected under a degree-based reference. For a simple undirected graph with $m$ edges,
+\[
+Q=\frac{1}{2m}\sum_{ij}\left(A_{ij}-\frac{k_i k_j}{2m}\right)\mathbf{1}[c_i=c_j].
+\]
+The first term rewards observed within-group links. The second discounts connections expected from degree alone. Louvain moves nodes to improve $Q$ and combines communities into larger units.
+
+We used the largest weak component, dropping 1,532 nodes. Of five seeds, seed 46 had the highest modularity (0.4172), producing 124 groups. Pairwise adjusted Rand index (ARI) across seeds averaged 0.555. Boundary assignments vary across runs. Group numbers are identifiers rather than named topics.
+
+For a second partition, $k$-means minimises squared Euclidean distances to centroids in the original 300-dimensional audience vectors. Of $k=2,\ldots,12$, two had the best sampled silhouette (0.691). Silhouette compares within-cluster distance with distance to the nearest competing cluster. On 30,770 comparable nodes, normalised mutual information was 0.0098 and ARI about $-0.0003$. NMI measures shared information between partitions. ARI measures agreement on pairs of assignments after adjustment for chance. Both indicate weak agreement here.
+\sub{Do negative links cross boundaries?}
+Of negative links eligible for the structural analysis, 61.70\% stay within the same community. For other links the share is 64.93\%. The difference is $-3.23$ percentage points. Shuffling signs among eligible records predicts about 64.62\% within for either sign, so the negative share lies 2.92 points below that null. Most negatives are internal in absolute terms and relatively more of them cross boundaries. For the audience partition, the negative-minus-other gap is only $+0.30$ points on a different eligible population.
+\sub{Where the spectral lectures enter}
+On the undirected giant component, the second eigenvalue of normalized adjacency is 0.99773. The normalized Laplacian therefore has $\lambda_2=1-0.99773\approx0.00227$. A small gap points to bottlenecks and can slow mixing. It does not identify 124 groups. A Fiedler sweep would be an alternative partitioning procedure. The actual memberships came from Louvain.
+\src{Spectral Graph Theory: Some More Concepts, pp. 3--12 and 19--20; Session 7a, pp. 13--18.}
+
+\pg{ANSH \quad SLIDES 13--14}{5. Structural balance depends on the null}
+On a signed triangle, the product of the three signs is positive exactly when zero or two edges are negative. Strong structural balance calls these two types balanced. If $A$ and $B$ are allies and both oppose $C$, the product is $(+1)(-1)(-1)=+1$. Here +1 includes neutral records, and real links have directions and dates. We are testing an idealised pattern in collapsed observations.
+
+Combine both directions for each unordered pair. Under any-negative, one negative record suffices. Under strict majority, negative records must outnumber the others. Enumerate all 2,405,288 triangles. Every comparison uses the same triangle triples.
+\begin{center}\begin{tabular}{lrrr}\toprule
+Rule & Observed balanced & Global mean & Within-sender mean\\\midrule
+Any negative &57.06\%&70.52\%&57.10\%\\
+Negative majority &84.14\%&84.54\%&84.87\%\\\bottomrule
+\end{tabular}\end{center}
+\textbf{Global null.} Place the observed collapsed signs randomly on the fixed undirected edges. Topology and number of negative pairs stay fixed. This breaks sender concentration.
+
+\textbf{Within-sender null.} For each source, redistribute negative labels over its existing outgoing hyperlink slots without replacement. Each directed pair retains its activity and each sender its negative volume. Reapply the collapse rule after each draw. The number of collapsed negative pairs can vary. Each null uses 1,000 draws.
+\fig{structural_balance}{45mm}{Bars count triangles by type. Error bars show one shuffle standard deviation.}
+For any-negative, the balanced-share $z=(O-\mu)/s$ changes from about $-64$ globally to $-0.45$ within senders. For \emph{all-nonnegative triangles alone}, the corresponding scores are $-107.95$ and $-0.55$. These are different outcomes. The stronger null nearly reproduces the any-negative balanced share. Majority still falls below its within-sender mean. The binomial check $T{3\choose k}p^k(1-p)^{3-k}$ uses independent signs. Shared edges make triangle observations dependent.
+\src{Session 2, pp. 65--68: signed balance theorem and reciprocity. A theorem about complete balanced graphs is stronger than this empirical triangle test.}
+
+\pg{RIDWAN \quad SLIDES 16--17 AND 20}{6. Repeated links, neighbours and time order}
+Among 41,170 directed pairs with a negative record, 9,430 (22.91\%) have at least two. Negative-pair reciprocity is 6.74\%: given a negative $A\to B$, the reverse pair has a negative record. A 500-draw label shuffle over fixed directed slots predicts 10.06\%. Pooled neighbour co-occurrence permits the candidate event to precede the anchor, so we also impose time order.
+
+\textbf{Split at 1 January 2016 UTC.} An early exposure means at least one earlier link from $A$ to $B$ had a negative label. The outcome is any later negative link in that direction. Each of the 194,097 previously active pairs gets one vote; subsequent inactivity counts as a zero outcome.
+\[
+R_{\rm exposed}=4496/23318=19.28\%,\qquad R_{\rm other}=4259/170779=2.49\%.
+\]
+Division gives a risk ratio of 7.73. Subtraction gives a risk difference of 16.79 percentage points. A ratio of 7.73 is not an increase of 7.73 percentage points.
+
+\textbf{Account for opportunity.} Frequent pairs have more chances to receive a negative label in either period. Compare within eight early-volume bins, then pool with a Mantel--Haenszel risk ratio. For stratum $h$ with $a_h,c_h$ later events among $n_{1h},n_{0h}$ exposed and unexposed pairs, the estimate is $\sum_h a_h n_{0h}/n_h\,\big/\,\sum_h c_h n_{1h}/n_h$, where $n_h=n_{1h}+n_{0h}$. The result is 3.06 (95\% interval 2.92--3.21). Among pairs active in both periods, stratifying on early and later volumes gives 2.74 (2.63--2.86), a different population and comparison.
+\fig{repeat_by_volume}{44mm}{Compare the two risks within a bin. The sparse highest-volume bins are especially uncertain.}
+For later-active $A\to C$ pairs, early negative $A\to B$ plus any early $B$--$C$ link predicts 21.57\% later negativity, versus 7.14\% otherwise. Requiring early negative $C\to B$ gives 27.95\% versus 8.97\%. Common interests, activity and stable differences between pairs can explain these associations without social transmission.
+
+\pg{RIDWAN \quad SLIDE 18}{7. What does it mean for two subreddits to be close?}
+Two books can be close in a catalogue because they cover similar subjects, or close in borrowing records because the same readers borrow them. The evidence defines similarity. We compare two kinds of evidence.
+\sub{Shared users and target rank}
+SNAP supplies 300-dimensional vectors learned from user participation. For vectors $u,v$, cosine similarity is $u^\top v/(\|u\|\|v\|)$. It measures alignment. For instance, $(1,0)$ and $(2,0)$ have cosine one even though their lengths differ. A zero vector has undefined cosine. Of 67,180 hyperlink nodes, 31,238 have a matched embedding. Among negative links, 76,797 of 82,210 have both endpoints represented. Link coverage exceeds node coverage because activity is concentrated.
+
+Mean cosine is 0.418 for negative links and 0.517 for other links. A baseline of 100,000 uniformly sampled ordered pairs of distinct covered nodes has mean 0.545. For negative versus other links, Cohen's $d=-0.365$ scales the mean difference by pooled spread. KS $=0.174$ measures the largest gap between cumulative distributions. With one record per directed pair, using its earliest label, the means remain separated (0.407 versus 0.474). Rank each target among the sender's 31,237 possible other nodes: median rank is 16,306 for negative links, 7,959 for other links and 15,596 for random pairs. Smaller ranks indicate closer neighbours. These are average patterns with overlapping distributions.
+\fig{distance_densities}{43mm}{Events on the left; one record per directed pair on the right.}
+\sub{Walk context and map coordinates}
+On the unsigned hyperlink graph, a walker chooses a neighbour with probability $P_{ij}=A_{ij}/k_i$. Our DeepWalk-style skip-gram model uses eight length-20 walks per node, radius-three context, three negative training samples and 32 dimensions. Predicting nearby walk contexts learns structural proximity. A negative training sample is a noise context, unrelated to a negative hyperlink label. Across covered negative links, Spearman correlation between graph cosine and audience cosine is 0.623. Equal weighting per negative pair gives 0.622. The correlation compares two rankings on the same pairs.
+
+The Atlas uses seeded two-dimensional UMAP for display. Numeric cosine and ranks use the original 300 dimensions. The plotted axes have no semantic units.
+\src{Embeddings 9--10, pp. 24--35; Embeddings 11--12, pp. 10--15, 31--37 and 46--55.}
+
+\pg{RIDWAN \quad SLIDES 19--21}{8. Predicting the classifier label}
+\textbf{Task A: language on unseen sending communities.} The inputs are 86 numerical text properties. For each feature compute the negative-minus-other mean difference divided by pooled within-group standard deviation. LIWC negative emotion ($d\approx1.60$), anger (1.57) and VADER negative sentiment (1.44) show the largest positive effects. VADER compound sentiment has a negative effect ($-0.95$). Effects are in standard deviations. The top 15 have 95\% bootstrap intervals from 500 resamples of post IDs, keeping each post's rows together.
+\fig{language_top_features}{50mm}{Horizontal position is the standardised difference. Intervals reflect post resampling.}
+The source-grouped, approximately stratified split holds out 11,173 source subreddits (171,699 rows). All four fits share this holdout. Removing three VADER and six LIWC emotion features probes how well remaining text predicts labels. Permutation importance measures the reduction in held-out average precision when one feature is shuffled. Correlated features can substitute for one another.
+\begin{center}\begin{tabular}{lrr}\toprule
+Held-out PR-AUC & All 86 & Without nine sentiment features\\\midrule
+Scaled logistic regression &0.513&0.329\\
+Histogram gradient boosting &0.643&0.415\\\bottomrule
+\end{tabular}\end{center}
+The negative prevalence is 9.58\%. All-feature ROC-AUC values are 0.884 and 0.932. Precision asks how many predicted negatives really carry that label. Recall asks how many labelled negatives are recovered. PR-AUC integrates precision over recall, emphasizing performance on the rare class. Average precision uses a different summation; the project records both.
+
+\textbf{Task B: network features on later observed links.} Freeze degrees and Louvain memberships using pre-2015 hyperlinks. Fit logistic regression on 2015 labels using audience cosine, both log-degrees and same-community membership. Evaluate on 235,827 eligible later links. PR-AUC is 0.163 versus 10.73\% prevalence. This split and population differ from Task A. Supplied audience vectors span the dataset, so a strictly prospective test needs time-specific embeddings.
+\src{Embeddings 9--10, pp. 31--36; Embeddings 11--12, pp. 76--81 on defining the prediction protocol.}
+
+\pg{BACKUP FOR ALL SPEAKERS}{9. Time, cores and reproducibility}
+\sub{What a monthly spike means}
+Let $N_t$ be negative links and $M_t$ all hyperlinks in month $t$. Plot $N_t$, $N_t/M_t$, distinct negative senders and the top-ten sender share. A spike is a positive change in $N_t/M_t$ from the previous month. The three largest increases were January 2014 (+3.56 percentage points), December 2014 (+0.90) and May 2016 (+0.64). January 2014 had 1,299 negative records from 447 senders and the ten largest contributed 36.57\%. December 2013 contained only 34 hyperlinks. Its partial coverage makes the first jump a poor choice for an event narrative. Total activity can change a fraction even if negative volume stays constant.
+\sub{What the core adds to the hub story}
+A $k$-core survives repeated removal of nodes having fewer than $k$ remaining neighbours. The deepest core has $k=90$ and 261 nodes. Pairs entirely inside it account for 36.47\% of negative links and 20.16\% of all links. Every surviving node has at least 90 neighbours within this subgraph. Betweenness can instead be high for a node on a narrow bridge outside a dense core.
+\sub{Which script produced that number?}
+\par\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+00--01 & Audit both TSVs, validate 86 properties and build edges, directed pairs, matched embeddings and GraphML. Quote counts from the build.\\
+02--04 & Calculate node strengths, count signed triangles and shuffle labels, then infer both community partitions and compare them.\\
+05--08 & Compare cosine and ranks, analyse language, bin months, and measure reciprocity, repeat pairs and neighbour exposure.\\
+09--10 & Export the stored UMAP map plus monthly pair counts and partition IDs; train the walk embedding, estimate betweenness and evaluate later link labels.\\
+11--12 & Stratify repeat conflict by pair volume; export compact results for the Analytics tab.\\
+13 & Reconstruct pair counts from the bundled Atlas, measure topology, PageRank, cores, removal sensitivity and spectrum.\\\bottomrule
+\end{tabularx}
+\sub{What makes the work reproducible?}
+Python 3.11, python-igraph, named ordered columns and seed 42 define the pipeline. Louvain uses seeds 42--46 to assess stability. Stored Parquet files separate stages. Compare the JSON snapshots before comparing rounded display numbers. Rebuilding raw features requires the SNAP inputs; the volume and structure checks also work from the published monthly export. A seed controls random draws within an implementation. Library versions can affect numerical reproduction.
+\src{Two results snapshots: \texttt{results/key\_numbers.json} and \texttt{results/network\_structure.json}.}
+
+\pg{KKSHITEEJ \quad SLIDES 22--28}{10. A 90-second live demonstration}
+Open \href{https://aim608-conflict-atlas.violet-horse-4096.chatgpt.site/}{Conflict Atlas}. The loaded network should show 67,180 nodes and a SNAP data badge. Amber arrows leave the selected node; violet arrows enter it. Point colours encode the selected partition. Direction and group are separate visual encodings.
+\par\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Time}&\textbf{Action and spoken explanation}\\\midrule
+0--15 s & Choose \textbf{r/books}. Set March through August 2016. Explain that the node and observation window determine which links enter the counts.\\
+15--35 s & Open \textbf{Who links?} The deck example has 35 incoming and two outgoing negative links. Left shows senders to r/books; right shows its targets. Widths and labels give counts. Click a counterpart to show negative and all-link counts in both directions.\\
+35--55 s & Switch between structural communities and shared-user clusters. Return to \textbf{All} dates. r/books has 152 incoming and 11 outgoing negative records overall. Its structural community is 3 and its audience cluster is 1. r/cooking is in structural community 9 and the same audience cluster 1.\\
+55--75 s & Open \textbf{Analytics}. For any-negative triangles switch from global to within-sender shuffle. Read the observed 57.06\% once and point out that only the null mean changes.\\
+75--90 s & Close with the argument: negative-labelled linking is concentrated. A sender-aware null reproduces much of the apparent triangle imbalance. Early negative links retain an association with recurrence after accounting for activity.\\\bottomrule
+\end{tabularx}
+\sub{If someone asks why a point or arrow is missing}
+The full SNAP embedding file has 51,278 vectors, including communities absent from the hyperlink graph. The saved full UMAP has 51,269 coordinates after excluding nine zero-norm vectors. The hyperlink map plots 31,238 matched nodes. A node without coordinates can still have a timeline and dossier. The map highlights up to 12 counterparts with coordinates. The direction graph shows up to ten per side. Multiple events to the same target share a visual connection.
+\sub{If the demo fails}
+Use slide 24 and say the time window aloud. Then use the balance table on page 6. These two examples show how changing a filter and changing a statistical baseline answer different questions. r/cooking and r/baseball are backups with activity in both directions. For r/baseball, full-period counts are 145 incoming and eight outgoing.
+\src{The final deck's demo uses a six-month window. Reset the range before comparing its counts with an all-dates screenshot.}
+
+\pg{ORAL EXAM \quad SHORT ANSWERS}{11. Questions about measurement and inference}
+\qa{What exactly do you mean by an attack?}{Our operational measure is a hyperlink assigned $-1$ by the dataset classifier. I would say negative-labelled link. Verifying harassment, mobilisation or intent requires additional evidence.}
+\qa{Why keep repeated links?}{Multiplicity is the outcome for burden and concentration. One link and 100 links to the same target represent different volumes. For topology we collapse them. For distance we show both event and pair weighting.}
+\qa{Could one wrong label change a triangle?}{Yes. If all other records on a pair are nonnegative, a single erroneous negative label can flip the any-negative pair sign. Every incident triangle can change type. The majority rule probes sensitivity but can hide infrequent negativity on busy pairs.}
+\qa{What would independent signs predict?}{With negative probability $p$, the balanced probability is $(1-p)^3+3p^2(1-p)$. Structural balance motivates testing for an excess against a suitable reference. Conditioning on sender volumes changes that reference considerably.}
+\qa{Why not shuffle edges instead?}{Rewiring changes which triangles exist. We fix observed opportunities for closure and ask how labels occupy them. A degree-preserving rewiring null would answer a separate question about topology.}
+\qa{Does a small z-score prove a theory false?}{It means this observed statistic is close to this null mean in units of simulated variation. The any-negative aggregate gives little evidence of excess balance beyond the sender-conditioned null. Other definitions and individual triangle types can behave differently.}
+\qa{Is the 57.06\% versus 57.10\% comparison a p-value?}{Both numbers are proportions. Their difference is about $-0.04$ percentage points. An empirical tail probability would require counting extreme simulated draws and specifying the tail.}
+\qa{How can negative links be mostly internal yet cross groups more?}{The reference rate is also mostly internal. Of negative links 61.70\% are internal, below 64.93\% for other links. Those quantities have different sign-group denominators.}
+\qa{Does the balance theorem establish two factions here?}{Its ideal setting is a complete signed graph with every triangle balanced. Reddit is sparse and contains unbalanced triangles. The two audience clusters came from silhouette selection and have no theorem-implied faction interpretation.}
+\qa{What would you improve first?}{Audit a stratified sample of source labels by time, sign and sender activity wherever independent annotation is feasible. Repeat the balance and recurrence analyses across plausible error rates. This targets a measurement assumption shared by our main findings.}
+
+\pg{ORAL EXAM \quad FOLLOW-UP QUESTIONS}{12. Questions about algorithms, prediction and causality}
+\qa{Why not claim that preferential attachment created the hubs?}{The lecture describes a growth process. We observe an aggregate distribution. Test the process by estimating how acquisition of new neighbours depends on prior degree, accounting for age and activity.}
+\qa{Is a node with high PageRank necessarily a bridge?}{A popular destination can receive many links inside one cluster. Betweenness asks whether shortest paths between other nodes pass through it. A connector between modules can have high betweenness despite fewer incoming links.}
+\qa{Is a random walk a model of a Reddit user?}{Here it is a sampling device. On a connected simple undirected graph, stationary mass is proportional to degree. Hubs therefore receive many visits. Context overlap becomes a training signal. Actual navigation would require user trajectories.}
+\qa{Why use both cosine and rank?}{Cosine describes vector angle. Rank asks how exceptional that target is among alternatives for this sender. Local density can differ across senders. A higher numerical rank here means a more distant neighbour.}
+\qa{Why is the random cosine mean well above zero?}{Uniform sampling uses real embedding vectors, whose directions need not be isotropic. Zero is not a justified baseline. Uniform pairs and observed links also weight senders differently. A source-matched baseline is a possible extension.}
+\qa{Why not cluster the coloured dots on the screen?}{UMAP compresses to two dimensions and can distort global distances. The colours come from Louvain or 300-dimensional $k$-means, independently of where points appear in the display.}
+\qa{Does the drop from 7.73 to 3.06 mean volume explains a precise causal percentage?}{No. Stratification changes the comparison and its weighting. Association remains among pairs with similar activity. Interests, moderation and shared endpoints can still matter. Pair dependence may affect the calibration of the model-based interval.}
+\qa{Is this ordinary link prediction?}{The network classifier predicts the sign of a known observed link. Missing-edge prediction also needs candidate nonedges and asks whether a link forms. Our PR-AUC is conditional on observed, covered links.}
+\qa{Does language performance validate the original labels?}{It shows agreement with those labels on unseen senders. Features may proxy for the labelling mechanism. Independently rated human examples would address external validity.}
+\qa{What if the examiner wants one takeaway?}{More realistic baselines change our conclusions. Conditioning on the sender nearly erases one balance gap. Accounting for how often pairs link reduces, but leaves, the repeat association.}
+
+\pg{REFERENCE DESK}{13. Where the lectures and evidence meet}
+Page numbers count from the first page of each PDF in the supplied lecture ZIP. The final Group 4 PowerPoint uses its own slide numbering.
+\small
+\par\noindent\begin{tabularx}{\linewidth}{@{}p{.32\linewidth}X@{}}\toprule
+\textbf{Lecture and pages}&\textbf{Connection to explain aloud}\\\midrule
+Session 1, pp. 7--13, 33--37 & Semantics depends on the edge definition. One hyperlink supplies a directed relation; its sign adds meaning. Representations answer different questions.\\
+Session 2, pp. 12--18, 56--68 & Components, homophily, affiliation, embeddedness and signed balance. Shared participation motivates the audience comparison. Signed balance appears on pp. 65--68; the earlier balance puzzle uses a different concept.\\
+Session 3, pp. 8--16, 43--51, 57--69, 81 & Independent-edge baselines, triadic closure and hub growth. Compare clustering to density. Several processes can produce similar aggregate patterns.\\
+Session 4, pp. 7--18, 64--67 & Distinguish shortest paths from feasible local search; embedding distance expresses a chosen similarity. No observed Reddit routing paths.\\
+Session 5, pp. 12--17, 29--44 & Degree, strength and betweenness. For a simple undirected graph, $\mathrm{tr}(A^3)/6$ counts triangles because each permits three starting vertices and two directions. We enumerate triangles to recover sign types.\\
+Network Dynamics and the Random Walk, pp. 19--26, 31--34 & Degree-biased stationary visitation, return times and mixing. Neighbour sampling supplies walk contexts. PageRank adds restarts on the directed network.\\
+Linear Algebra of Graphs and the Spectrum, pp. 23--25, 38--50; Session 7a, pp. 13--18 & Powers of adjacency count walks. Laplacians connect topology to components and bottlenecks. A small normalized gap helps interpret mixing.\\
+Spectral Graph Theory: Some More Concepts, pp. 8--20 & Sweep cuts and spectral clustering are alternatives. Page 20 covers the modularity objective actually used by Louvain.\\
+Midterm review, pp. 60--64, 73--78 & Stationarity, PageRank and node removal. The simulated removal policy defines what a robustness result means.\\
+Graph Embeddings 9--10, pp. 24--36, 49--55; 11--12, pp. 31--37, 46--55, 60--68, 76--81 & Cosine, shared neighbours, context, DeepWalk and node2vec. We used unbiased walks. Node2vec's biased second-order walk is a course comparator.\\\bottomrule
+\end{tabularx}
+\normalsize
+\sub{Project and primary sources}
+\href{https://github.com/oki-dokii/Conflict-Between-Online-Communities/tree/320a875}{Pinned project and final presentation}
+\quad$\cdot$\quad
+\href{https://github.com/oki-dokii/Conflict-Between-Online-Communities/blob/320a875/results/key_numbers.json}{Analysis snapshot}
+\quad$\cdot$\quad
+\href{https://github.com/oki-dokii/Conflict-Between-Online-Communities/blob/320a875/results/network_structure.json}{Structure snapshot}
+
+Kumar, Hamilton, Leskovec and Jurafsky (WWW 2018), \emph{Community Interaction and Conflict on the Web}. See the \href{https://snap.stanford.edu/data/soc-RedditHyperlinks.html}{SNAP dataset, feature order and paper} and \href{https://snap.stanford.edu/data/web-RedditEmbeddings.html}{SNAP embeddings}. Signed-network background: Leskovec, Huttenlocher and Kleinberg (CHI 2010), \emph{Signed Networks in Social Media}; Easley and Kleinberg, \emph{Networks, Crowds, and Markets}, ch.~5.
+\end{document}

@@ -1,0 +1,535 @@
+{
+ "source": "app/dist/atlas-data.json.gz",
+ "nodes": 67180,
+ "directed_pairs": 339643,
+ "hyperlinks": 858488,
+ "negative_links": 82210,
+ "degree": {
+  "mean_out": 5.055715986900863,
+  "median_out": 1.0,
+  "max_out": 3111,
+  "mean_in": 5.055715986900863,
+  "median_in": 1.0,
+  "max_in": 5448,
+  "mean_total": 9.219023518904436,
+  "median_total": 1.0,
+  "max_total": 5547,
+  "share_out_zero": 0.16845787436737125,
+  "share_in_zero": 0.48538255433164634,
+  "share_total_one": 0.5034236379874962,
+  "top_out": [
+   {
+    "name": "bestof",
+    "out": 3111
+   },
+   {
+    "name": "subredditdrama",
+    "out": 3020
+   },
+   {
+    "name": "titlegore",
+    "out": 2469
+   },
+   {
+    "name": "drama",
+    "out": 1413
+   },
+   {
+    "name": "hailcorporate",
+    "out": 939
+   }
+  ],
+  "top_in": [
+   {
+    "name": "askreddit",
+    "in": 5448
+   },
+   {
+    "name": "iama",
+    "in": 4508
+   },
+   {
+    "name": "pics",
+    "in": 3335
+   },
+   {
+    "name": "funny",
+    "in": 3031
+   },
+   {
+    "name": "videos",
+    "in": 2644
+   }
+  ],
+  "out_bins": [
+   {
+    "bin": "0",
+    "count": 11317
+   },
+   {
+    "bin": "1",
+    "count": 30193
+   },
+   {
+    "bin": "2-3",
+    "count": 12899
+   },
+   {
+    "bin": "4-7",
+    "count": 6095
+   },
+   {
+    "bin": "8-15",
+    "count": 3131
+   },
+   {
+    "bin": "16-31",
+    "count": 1725
+   },
+   {
+    "bin": "32-63",
+    "count": 1029
+   },
+   {
+    "bin": "64-127",
+    "count": 471
+   },
+   {
+    "bin": "128-255",
+    "count": 224
+   },
+   {
+    "bin": "256-511",
+    "count": 71
+   },
+   {
+    "bin": "512-1023",
+    "count": 21
+   },
+   {
+    "bin": "1024-2047",
+    "count": 1
+   },
+   {
+    "bin": "2048-4095",
+    "count": 3
+   }
+  ],
+  "in_bins": [
+   {
+    "bin": "0",
+    "count": 32608
+   },
+   {
+    "bin": "1",
+    "count": 16749
+   },
+   {
+    "bin": "2-3",
+    "count": 8084
+   },
+   {
+    "bin": "4-7",
+    "count": 4272
+   },
+   {
+    "bin": "8-15",
+    "count": 2324
+   },
+   {
+    "bin": "16-31",
+    "count": 1441
+   },
+   {
+    "bin": "32-63",
+    "count": 854
+   },
+   {
+    "bin": "64-127",
+    "count": 476
+   },
+   {
+    "bin": "128-255",
+    "count": 197
+   },
+   {
+    "bin": "256-511",
+    "count": 110
+   },
+   {
+    "bin": "512-1023",
+    "count": 43
+   },
+   {
+    "bin": "1024-2047",
+    "count": 16
+   },
+   {
+    "bin": "2048-4095",
+    "count": 4
+   },
+   {
+    "bin": "4096-8191",
+    "count": 2
+   }
+  ],
+  "alpha_out": 1.9944661405630986,
+  "alpha_out_tail_nodes": 5442,
+  "alpha_in": 1.8906779720461466,
+  "alpha_in_tail_nodes": 4569,
+  "alpha_total": 1.8785408599923494,
+  "alpha_total_tail_nodes": 8084,
+  "kmin": 10,
+  "assortativity_undirected": -0.12778313046067344
+ },
+ "components": {
+  "weak_count": 712,
+  "largest_weak": 65648,
+  "largest_weak_share": 0.9771955939267639,
+  "strong_count": 45564,
+  "largest_strong": 21432,
+  "largest_strong_share": 0.31902351890443587
+ },
+ "reciprocity": {
+  "all_pairs": 0.1765147522545732,
+  "negative_pairs": 0.06742773864464416
+ },
+ "paths": {
+  "component_nodes": 65648,
+  "component_edges": 308839,
+  "sampled_sources": 1000,
+  "mean_shortest_path": 3.6756780507867837,
+  "effective_diameter_90": 5,
+  "max_distance_seen": 14,
+  "diameter_example": [
+   "istolethejontroncss",
+   "modelmonowi"
+  ],
+  "distance_distribution": {
+   "1": 0.00015086751869849345,
+   "2": 0.03219716057093241,
+   "3": 0.3869481621399302,
+   "4": 0.4689016862918336,
+   "5": 0.09811013450728899,
+   "6": 0.012070163145307478,
+   "7": 0.0013548220025286762,
+   "8": 0.00020115161393513794,
+   "9": 4.36882111901534e-05,
+   "10": 2.0138010876353833e-05,
+   "11": 1.8736575928831477e-06,
+   "12": 1.523298856002559e-07
+  },
+  "random_graph_expected_path": 4.948146315950975,
+  "mean_degree": 9.408938581525712,
+  "directed_scc_mean_path": 3.8671458790226
+ },
+ "clustering": {
+  "transitivity_global": 0.05579954008589316,
+  "average_local": 0.2169674012649258,
+  "random_graph_expected": 0.0001372307345882558,
+  "density": 0.0001372307345882558
+ },
+ "pagerank": {
+  "top_all": [
+   {
+    "name": "askreddit",
+    "score": 0.021815332489157905,
+    "neg_in": 3366,
+    "in_degree": 5448
+   },
+   {
+    "name": "iama",
+    "score": 0.017891490406142324,
+    "neg_in": 702,
+    "in_degree": 4508
+   },
+   {
+    "name": "pics",
+    "score": 0.01121182530716876,
+    "neg_in": 1475,
+    "in_degree": 3335
+   },
+   {
+    "name": "funny",
+    "score": 0.009953668802233365,
+    "neg_in": 1322,
+    "in_degree": 3031
+   },
+   {
+    "name": "videos",
+    "score": 0.0092895441029127,
+    "neg_in": 1401,
+    "in_degree": 2644
+   },
+   {
+    "name": "todayilearned",
+    "score": 0.0069523548227549935,
+    "neg_in": 1409,
+    "in_degree": 2589
+   },
+   {
+    "name": "worldnews",
+    "score": 0.006269095146367946,
+    "neg_in": 1704,
+    "in_degree": 1770
+   },
+   {
+    "name": "gaming",
+    "score": 0.0058523147339678665,
+    "neg_in": 595,
+    "in_degree": 1746
+   },
+   {
+    "name": "news",
+    "score": 0.0048822824030651975,
+    "neg_in": 1624,
+    "in_degree": 1610
+   },
+   {
+    "name": "science",
+    "score": 0.004429938115880836,
+    "neg_in": 316,
+    "in_degree": 1406
+   }
+  ],
+  "top_negative": [
+   {
+    "name": "askreddit",
+    "score": 0.014206734110299532,
+    "neg_in": 3366,
+    "in_degree": 5448
+   },
+   {
+    "name": "funny",
+    "score": 0.006141587836945317,
+    "neg_in": 1322,
+    "in_degree": 3031
+   },
+   {
+    "name": "pics",
+    "score": 0.006053783043152811,
+    "neg_in": 1475,
+    "in_degree": 3335
+   },
+   {
+    "name": "videos",
+    "score": 0.005158504272213112,
+    "neg_in": 1401,
+    "in_degree": 2644
+   },
+   {
+    "name": "worldnews",
+    "score": 0.00508787608335456,
+    "neg_in": 1704,
+    "in_degree": 1770
+   },
+   {
+    "name": "todayilearned",
+    "score": 0.004565254662476958,
+    "neg_in": 1409,
+    "in_degree": 2589
+   },
+   {
+    "name": "wtf",
+    "score": 0.004562848657583322,
+    "neg_in": 841,
+    "in_degree": 1448
+   },
+   {
+    "name": "news",
+    "score": 0.0038830930800865934,
+    "neg_in": 1624,
+    "in_degree": 1610
+   },
+   {
+    "name": "iama",
+    "score": 0.003841678214037382,
+    "neg_in": 702,
+    "in_degree": 4508
+   },
+   {
+    "name": "adviceanimals",
+    "score": 0.003505520754991424,
+    "neg_in": 1063,
+    "in_degree": 1268
+   }
+  ],
+  "spearman_all_vs_negative": 0.43973997273443116,
+  "top10_overlap": 8,
+  "top1pct_all_share_of_negative_received": 0.6900377083079917
+ },
+ "top_negative_senders": [
+  {
+   "name": "subredditdrama",
+   "neg_out": 8987
+  },
+  {
+   "name": "bestof",
+   "neg_out": 3464
+  },
+  {
+   "name": "drama",
+   "neg_out": 2690
+  },
+  {
+   "name": "circlebroke2",
+   "neg_out": 1769
+  },
+  {
+   "name": "shitpost",
+   "neg_out": 1308
+  },
+  {
+   "name": "shitredditsays",
+   "neg_out": 1036
+  },
+  {
+   "name": "shitstatistssay",
+   "neg_out": 982
+  },
+  {
+   "name": "shitamericanssay",
+   "neg_out": 792
+  },
+  {
+   "name": "srssucks",
+   "neg_out": 782
+  },
+  {
+   "name": "circlebroke",
+   "neg_out": 775
+  }
+ ],
+ "kcore": {
+  "max_core": 90,
+  "max_core_nodes": 261,
+  "neg_links_inside_max_core_share": 0.3647366500425739,
+  "all_links_inside_max_core_share": 0.20155319585131068
+ },
+ "robustness": [
+  {
+   "removed_share": 0,
+   "removed_nodes": 0,
+   "degree": 0.9771955939267639,
+   "negative_activity": 0.9771955939267639,
+   "random": 0.9771955939267639
+  },
+  {
+   "removed_share": 0.001,
+   "removed_nodes": 67,
+   "degree": 0.855790413813635,
+   "negative_activity": 0.8845787436737124,
+   "random": 0.9755135456981244
+  },
+  {
+   "removed_share": 0.0025,
+   "removed_nodes": 168,
+   "degree": 0.7941053885084847,
+   "negative_activity": 0.8293688597796963,
+   "random": 0.9737124144090503
+  },
+  {
+   "removed_share": 0.005,
+   "removed_nodes": 336,
+   "degree": 0.7233105090800833,
+   "negative_activity": 0.7726108961000298,
+   "random": 0.9698868710925871
+  },
+  {
+   "removed_share": 0.01,
+   "removed_nodes": 672,
+   "degree": 0.6307680857398035,
+   "negative_activity": 0.691247395058053,
+   "random": 0.9631884489431378
+  },
+  {
+   "removed_share": 0.02,
+   "removed_nodes": 1344,
+   "degree": 0.5183239059243823,
+   "negative_activity": 0.5852485858886574,
+   "random": 0.9496278654361417
+  },
+  {
+   "removed_share": 0.03,
+   "removed_nodes": 2015,
+   "degree": 0.43754093480202444,
+   "negative_activity": 0.5091693956534683,
+   "random": 0.9356951473652872
+  },
+  {
+   "removed_share": 0.05,
+   "removed_nodes": 3359,
+   "degree": 0.2935992855016374,
+   "negative_activity": 0.40208395355760645,
+   "random": 0.9097648109556415
+  },
+  {
+   "removed_share": 0.075,
+   "removed_nodes": 5038,
+   "degree": 0.11190830604346531,
+   "negative_activity": 0.3182048228639476,
+   "random": 0.8756921702887764
+  },
+  {
+   "removed_share": 0.1,
+   "removed_nodes": 6718,
+   "degree": 0.0047037808871688005,
+   "negative_activity": 0.267907115212861,
+   "random": 0.8393122953259898
+  }
+ ],
+ "negativity_removal": [
+  {
+   "removed_share": 0,
+   "negative_links_left": 1.0
+  },
+  {
+   "removed_share": 0.001,
+   "negative_links_left": 0.49872278311640916
+  },
+  {
+   "removed_share": 0.0025,
+   "negative_links_left": 0.37551392774601633
+  },
+  {
+   "removed_share": 0.005,
+   "negative_links_left": 0.28865101569152174
+  },
+  {
+   "removed_share": 0.01,
+   "negative_links_left": 0.21254105339982965
+  },
+  {
+   "removed_share": 0.02,
+   "negative_links_left": 0.14723269675221995
+  },
+  {
+   "removed_share": 0.03,
+   "negative_links_left": 0.11149495195231729
+  },
+  {
+   "removed_share": 0.05,
+   "negative_links_left": 0.07146332562948543
+  },
+  {
+   "removed_share": 0.075,
+   "negative_links_left": 0.0445201313708794
+  },
+  {
+   "removed_share": 0.1,
+   "negative_links_left": 0.024084661233426563
+  }
+ ],
+ "spectrum": {
+  "normalized_adjacency_top": [
+   1.0000000000000007,
+   0.9977332128501429,
+   0.9775265566849416,
+   0.9729455159977103,
+   0.968844318947284,
+   0.9630194818319993
+  ],
+  "spectral_gap": 0.0022667871498570635,
+  "note": "Eigenvalues of D^-1/2 A D^-1/2 on the undirected giant component; 1 - lambda_2 is the normalized Laplacian's second-smallest eigenvalue."
+ }
+}

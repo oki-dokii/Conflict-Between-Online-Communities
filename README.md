@@ -315,6 +315,10 @@ Run `python src/11_repeat_by_volume.py` after the Atlas export. It repeats the 0
 
 Run `python src/12_export_site_results.py` after 03, 06, 08, 10 and 11. It copies the balance, language, course and repeat results the Analytics tab needs into `app/dist/results.json` and recomputes Lorenz curves from the Atlas export. It stops if a recomputed Gini differs from `node_stats`.
 
+## `src/13_network_structure.py`
+
+Run `python src/13_network_structure.py` after the Atlas export. It sums the export's monthly pair counts back into the directed pair table (858,488 links) and reports basic structure for the presentation: in- and out-degree distributions with a discrete power-law exponent above degree 10, degree assortativity, weak and strong components, reciprocity of all and negative pairs, shortest paths on the undirected giant component (BFS from 1,000 seeded sources plus a double sweep, so the longest distance is a lower bound on the diameter), clustering against a random graph of the same density, PageRank on all and on negative links, the innermost k-core, giant-component robustness under random, degree-targeted and negativity-targeted removal, and the second eigenvalue of the normalized adjacency matrix. Results go to `results/network_structure.json`.
+
 ## Course extensions
 
 Run `python src/10_course.py` after the build. The script prints and saves all three analyses under `course` in the shared snapshot.
